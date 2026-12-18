@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Le test — à quel point tu l'aimes ?</title>
+<style>
+  :root {
+    --bg1: #1a0b1f; --bg2: #3a0f2e; --card: rgba(255,255,255,.07);
+    --line: rgba(255,255,255,.14); --txt: #fff4f8; --mut: #d9b8c8;
+    --acc: #ff4d8d; --acc2: #ff9a5a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    min-height: 100vh; font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    color: var(--txt); display: flex; align-items: center; justify-content: center; padding: 24px;
+    background: radial-gradient(900px 600px at 15% 10%, #6b1747 0%, transparent 60%),
+                radial-gradient(800px 600px at 90% 90%, #7a2a1a 0%, transparent 55%),
+                linear-gradient(135deg, var(--bg1), var(--bg2));
+    background-attachment: fixed;
+  }
+  .card {
+    width: 100%; max-width: 640px; background: var(--card); border: 1px solid var(--line);
+    border-radius: 28px; padding: 40px 36px; backdrop-filter: blur(18px);
+    box-shadow: 0 30px 80px rgba(0,0,0,.45);
+  }
+  .screen { display: none; animation: in .35s ease; }
+  .screen.on { display: block; }
+  @keyframes in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+  h1 { font-size: 34px; line-height: 1.15; margin-bottom: 14px; }
+  h1 span, .grad { background: linear-gradient(90deg, var(--acc), var(--acc2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  p { color: var(--mut); line-height: 1.6; }
+  .heart { font-size: 52px; margin-bottom: 14px; display: inline-block; animation: beat 1.4s infinite; }
+  @keyframes beat { 0%,100% { transform: scale(1); } 15% { transform: scale(1.18); } 30% { transform: scale(1); } 45% { transform: scale(1.12); } }
+  ul.rules { list-style: none; margin: 22px 0 28px; }
+  ul.rules li { padding: 9px 0 9px 30px; position: relative; color: var(--mut); }
+  ul.rules li::before { content: "♥"; position: absolute; left: 4px; color: var(--acc); }
+  .btn {
+    display: inline-block; width: 100%; border: 0; cursor: pointer; font: inherit; font-weight: 700; font-size: 17px;
+    color: #fff; padding: 17px 24px; border-radius: 16px;
+    background: linear-gradient(90deg, var(--acc), var(--acc2)); transition: transform .12s, box-shadow .12s;
+    box-shadow: 0 10px 30px rgba(255,77,141,.35);
+  }
+  .btn:hover { transform: translateY(-2px); box-shadow: 0 14px 36px rgba(255,77,141,.5); }
+  .btn.ghost { background: transparent; border: 1px solid var(--line); box-shadow: none; color: var(--mut); font-weight: 600; margin-top: 12px; }
+  .top { display: flex; justify-content: space-between; align-items: center; font-size: 14px; color: var(--mut); margin-bottom: 10px; }
+  .back { background: none; border: 0; color: var(--mut); cursor: pointer; font: inherit; }
+  .back:hover { color: var(--txt); }
+  .back[disabled] { visibility: hidden; }
+  .bar { height: 6px; background: rgba(255,255,255,.1); border-radius: 99px; overflow: hidden; margin-bottom: 30px; }
+  .bar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--acc), var(--acc2)); transition: width .3s; }
+  .q { font-size: 24px; font-weight: 700; line-height: 1.35; min-height: 100px; margin-bottom: 22px; }
+  .opts { display: grid; gap: 10px; }
+  .opt {
+    text-align: left; font: inherit; font-size: 16px; color: var(--txt); cursor: pointer;
+    background: rgba(255,255,255,.05); border: 1px solid var(--line); border-radius: 14px; padding: 15px 18px;
+    display: flex; align-items: center; gap: 14px; transition: background .12s, border-color .12s, transform .12s;
+  }
+  .opt:hover { background: rgba(255,77,141,.14); border-color: var(--acc); transform: translateX(4px); }
+  .opt.sel { background: rgba(255,77,141,.25); border-color: var(--acc); }
+  .opt kbd { flex: none; width: 26px; height: 26px; border-radius: 8px; border: 1px solid var(--line); font: inherit; font-size: 13px; color: var(--mut); display: grid; place-items: center; }
+  .hint { margin-top: 16px; font-size: 13px; text-align: center; opacity: .7; }
+  .ring { width: 220px; height: 220px; margin: 6px auto 18px; position: relative; }
+  .ring svg { transform: rotate(-90deg); }
+  .ring circle { fill: none; stroke-width: 14; stroke-linecap: round; }
+  .ring .num { position: absolute; inset: 0; display: grid; place-items: center; font-size: 58px; font-weight: 800; }
+  .center { text-align: center; }
+  .range { font-size: 15px; margin-bottom: 6px; }
+  .verdict { font-size: 22px; font-weight: 700; color: var(--txt); margin: 10px 0 8px; }
+  .dims { margin: 26px 0; display: grid; gap: 16px; }
+  .dim .lab { display: flex; justify-content: space-between; font-size: 15px; margin-bottom: 6px; }
+  .dim .lab b { color: var(--txt); }
+  .dim .track { height: 10px; background: rgba(255,255,255,.1); border-radius: 99px; overflow: hidden; }
+  .dim .track i { display: block; height: 100%; width: 0; border-radius: 99px; background: linear-gradient(90deg, var(--acc), var(--acc2)); transition: width 1.2s ease; }
+  .dim small { display: block; margin-top: 5px; color: var(--mut); font-size: 13px; }
+  .note { font-size: 13px; opacity: .75; margin: 18px 0; padding: 14px 16px; border: 1px dashed var(--line); border-radius: 14px; }
+  @media (max-width: 520px) { .card { padding: 28px 22px; } h1 { font-size: 27px; } .q { font-size: 20px; min-height: 0; } }
+</style>
+</head>
+<body>
+<main class="card">
+
+  <section class="screen on" id="intro">
+    <div class="heart">💗</div>
+    <h1>À quel point tu aimes <span>Jules</span> ?</h1>
+    <p>18 affirmations, 3 minutes. Tu réponds à l'instinct, sans réfléchir trop longtemps : la première réponse est presque toujours la plus vraie.</p>
+    <ul class="rules">
+      <li>Pas de bonne ou de mauvaise réponse — juste la tienne.</li>
+      <li>Basé sur la théorie triangulaire de l'amour (Sternberg) et l'échelle de Rubin.</li>
+      <li>À la fin : un pourcentage estimé et ton profil d'amour.</li>
+    </ul>
+    <button class="btn" id="start">Commencer le test</button>
+  </section>
+
+  <section class="screen" id="quiz">
+    <div class="top">
+      <button class="back" id="back">← Retour</button>
+      <span id="count"></span>
+    </div>
+    <div class="bar"><i id="prog"></i></div>
+    <div class="q" id="qtext"></div>
+    <div class="opts" id="opts"></div>
+    <p class="hint">Astuce : touches 1 à 5 du clavier</p>
+  </section>
+
+  <section class="screen" id="result">
+    <div class="center">
+      <p>Résultat estimé</p>
+      <div class="ring">
+        <svg width="220" height="220" viewBox="0 0 220 220">
+          <defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#ff4d8d"/><stop offset="1" stop-color="#ff9a5a"/></linearGradient></defs>
+          <circle cx="110" cy="110" r="96" stroke="rgba(255,255,255,.1)"/>
+          <circle id="arc" cx="110" cy="110" r="96" stroke="url(#g)" stroke-dasharray="603.2" stroke-dashoffset="603.2"/>
+        </svg>
+        <div class="num"><span id="pct">0</span><span style="font-size:26px">%</span></div>
+      </div>
+      <p class="range" id="range"></p>
+      <div class="verdict" id="verdict"></div>
+      <p id="desc"></p>
+    </div>
+    <div class="dims" id="dims"></div>
+    <p class="note">Ce chiffre est une <b>estimation</b>, pas une mesure : l'amour ne se résume pas à un nombre, et ton humeur du jour peut faire bouger le score de quelques points. À prendre comme un point de départ pour en parler ensemble.</p>
+    <button class="btn" id="copy">Copier mon résultat pour Jules</button>
+    <button class="btn ghost" id="again">Refaire le test</button>
+  </section>
+
+</main>
+
+<script>
+// d : 0 = intimité, 1 = passion, 2 = engagement — r : question inversée
+const Q = [
+  { t: "Je peux tout dire à Jules, même ce dont je ne suis pas fière.", d: 0 },
+  { t: "Je pense à lui spontanément plusieurs fois dans la journée.", d: 1 },
+  { t: "Je me projette avec lui dans plusieurs années.", d: 2 },
+  { t: "Quand il m'arrive quelque chose, bon ou mauvais, c'est à lui que j'ai envie de le raconter en premier.", d: 0 },
+  { t: "Il m'attire physiquement.", d: 1 },
+  { t: "Quand on se dispute, je cherche à réparer plutôt qu'à avoir raison.", d: 2 },
+  { t: "Avec lui, je suis vraiment moi-même, sans jouer de rôle.", d: 0 },
+  { t: "Quand je le retrouve après quelques jours, je ressens une vraie joie.", d: 1 },
+  { t: "Je suis prête à faire des efforts et des compromis pour que ça marche entre nous.", d: 2 },
+  { t: "Je sens qu'il me comprend, même quand je m'explique mal.", d: 0 },
+  { t: "Il me manque vite quand on est séparés.", d: 1 },
+  { t: "Il m'arrive d'imaginer que je serais mieux sans lui.", d: 2, r: true },
+  { t: "J'admire la personne qu'il est.", d: 0 },
+  { t: "J'ai souvent envie de tendresse avec lui : câlins, baisers, être contre lui.", d: 1 },
+  { t: "Même dans les périodes difficiles, je ne remets pas notre relation en question.", d: 2 },
+  { t: "Son bonheur compte autant que le mien.", d: 0 },
+  { t: "En ce moment, notre relation me paraît un peu routinière.", d: 1, r: true },
+  { t: "Je suis fière de dire qu'on est ensemble.", d: 2 }
+];
+const OPTS = ["Pas du tout", "Plutôt non", "Ça dépend", "Plutôt oui", "Totalement"];
+const DIMS = [
+  { n: "Intimité", s: "Confiance, complicité, se sentir comprise" },
+  { n: "Passion", s: "Attirance, manque, envie d'être près de lui" },
+  { n: "Engagement", s: "Se projeter, tenir dans les moments durs" }
+];
+const TYPES = [ // selon les dimensions fortes (Sternberg)
+  [[1,1,1], "Amour accompli", "Les trois piliers sont là en même temps : complicité, désir et envie de durer. C'est la forme la plus complète, et la plus rare."],
+  [[1,1,0], "Amour romantique", "Beaucoup de complicité et de désir. Ce qui reste à construire, c'est la projection dans le temps."],
+  [[1,0,1], "Amour complice", "Un lien profond et solide, fait de confiance et de fidélité. La flamme mérite juste d'être rallumée de temps en temps."],
+  [[0,1,1], "Amour fougueux", "Du désir et de la détermination. Ce qui renforcerait tout : se confier davantage l'un à l'autre."],
+  [[1,0,0], "Tendresse et amitié", "Tu tiens à lui et tu lui fais confiance. Le désir et la projection sont plus en retrait pour l'instant."],
+  [[0,1,0], "Coup de cœur", "L'attirance est là, forte. Le reste se construit avec le temps passé ensemble."],
+  [[0,0,1], "Attachement fidèle", "Tu tiens à la relation. La complicité et le désir demandent à être nourris."],
+  [[0,0,0], "Lien en construction", "Les sentiments sont encore en train de se dessiner. Rien d'anormal : en parler ensemble est la meilleure suite."]
+];
+
+const $ = id => document.getElementById(id);
+let i = 0, ans = [], lock = false;
+
+function show(id) {
+  document.querySelectorAll(".screen").forEach(s => s.classList.toggle("on", s.id === id));
+}
+
+function render() {
+  $("count").textContent = (i + 1) + " / " + Q.length;
+  $("prog").style.width = (i / Q.length * 100) + "%";
+  $("back").disabled = i === 0;
+  $("qtext").textContent = Q[i].t;
+  $("opts").innerHTML = "";
+  OPTS.forEach((o, k) => {
+    const b = document.createElement("button");
+    b.className = "opt" + (ans[i] === k ? " sel" : "");
+    b.innerHTML = "<kbd>" + (k + 1) + "</kbd>" + o;
+    b.onclick = () => pick(k);
+    $("opts").appendChild(b);
+  });
+}
+
+function pick(k) {
+  if (lock) return;
+  lock = true;
+  ans[i] = k;
+  [...$("opts").children].forEach((b, n) => b.classList.toggle("sel", n === k));
+  setTimeout(() => {
+    lock = false;
+    if (++i < Q.length) render(); else finish();
+  }, 220);
+}
+
+function finish() {
+  const sum = [0, 0, 0], max = [0, 0, 0];
+  Q.forEach((q, n) => { sum[q.d] += q.r ? 4 - ans[n] : ans[n]; max[q.d] += 4; });
+  const dp = sum.map((s, d) => Math.round(s / max[d] * 100));
+  const pct = Math.round((sum[0] + sum[1] + sum[2]) / (max[0] + max[1] + max[2]) * 100);
+  const lo = Math.max(0, pct - 4), hi = Math.min(100, pct + 4);
+  const key = dp.map(v => v >= 65 ? 1 : 0).join();
+  const type = TYPES.find(t => t[0].join() === key);
+
+  show("result");
+  $("range").textContent = "Fourchette réaliste : entre " + lo + " % et " + hi + " %";
+  $("verdict").innerHTML = '<span class="grad">' + type[1] + "</span>";
+  $("desc").textContent = type[2];
+  $("dims").innerHTML = DIMS.map((d, n) =>
+    '<div class="dim"><div class="lab"><b>' + d.n + "</b><span>" + dp[n] + ' %</span></div>' +
+    '<div class="track"><i data-w="' + dp[n] + '"></i></div><small>' + d.s + "</small></div>").join("");
+
+  requestAnimationFrame(() => setTimeout(() => {
+    $("arc").style.transition = "stroke-dashoffset 1.6s ease";
+    $("arc").style.strokeDashoffset = 603.2 * (1 - pct / 100);
+    document.querySelectorAll(".dim i").forEach(e => e.style.width = e.dataset.w + "%");
+  }, 60));
+  const t0 = performance.now();
+  (function tick(t) {
+    const p = Math.min(1, (t - t0) / 1600);
+    $("pct").textContent = Math.round(pct * (1 - Math.pow(1 - p, 3)));
+    if (p < 1) requestAnimationFrame(tick);
+  })(t0);
+
+  $("copy").onclick = () => {
+    const txt = "💗 Mon résultat au test : " + pct + " % (entre " + lo + " et " + hi + " %) — " + type[1] +
+      "\nIntimité " + dp[0] + " % · Passion " + dp[1] + " % · Engagement " + dp[2] + " %";
+    navigator.clipboard.writeText(txt).then(
+      () => { $("copy").textContent = "Copié ✓ — colle-le dans ta conversation"; },
+      () => { prompt("Copie ce texte :", txt); });
+  };
+}
+
+$("start").onclick = () => { i = 0; ans = []; show("quiz"); render(); };
+$("back").onclick = () => { if (i > 0) { i--; render(); } };
+$("again").onclick = () => {
+  $("arc").style.transition = "none"; $("arc").style.strokeDashoffset = 603.2;
+  $("copy").textContent = "Copier mon résultat pour Jules";
+  show("intro");
+};
+document.addEventListener("keydown", e => {
+  if ($("quiz").classList.contains("on") && e.key >= "1" && e.key <= "5") pick(+e.key - 1);
+});
+</script>
+</body>
+</html>
